@@ -417,7 +417,7 @@ local AstraWindow = {}
 function AstraWindow.create(environment, nova, layout, parent)
 	local window = nova:CreateWindow({
 		Title = "Astra Hub", Subtitle = "Murder Mystery 2", Footer = "v1.1", Initial = "A",
-		GuiName = "AstraMM2Hub", Parent = parent, Logo = "rbxassetid://113811966803093",
+		GuiName = "AstraMM2Hub", Parent = parent, Logo = "rbxthumb://type=Asset&w=420&h=420&id=113811966803093",
 		Accent = nova.Theme.Presets.Astra,
 		Size = environment.Vector2.new(812, 584), Key = environment.Enum.KeyCode.LeftControl,
 		SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
@@ -12631,8 +12631,12 @@ function NovaWindow.createClass(environment, nova)
 		if scene.root then scene.root:Destroy() end
 	end
 
+	function class.IsAstra(window)
+		return nova.Theme.base == "Astra" and window.BgStyle == "Aurora"
+	end
+
 	function class._canShowLaunch(window)
-		return not window.Destroyed and nova.Motion.enabled and window.BgIntensity > 0 and window:IsNewYear()
+		return not window.Destroyed and nova.Motion.enabled and window.BgIntensity > 0 and window:IsAstra()
 			and window.Gui.Parent ~= nil and window.Gui.Enabled
 	end
 
@@ -12651,35 +12655,31 @@ function NovaWindow.createClass(environment, nova)
 		local scale = U.new("UIScale", {Parent = root})
 		local shadow = tex.image(root, "shadow9", {Name = "Shadow", Position = offset(-34, -26), Size = xy(1, 68, 1, 74),
 			SliceScale = 1, ImageTransparency = 1, ZIndex = 0})
-		local card = U.new("CanvasGroup", {Name = "Winter", Size = full, BackgroundColor3 = hex("0a111c"), BackgroundTransparency = 0.06,
+		local card = U.new("CanvasGroup", {Name = "Astra", Size = full, BackgroundColor3 = hex("060d19"), BackgroundTransparency = 0.04,
 			GroupTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 1, Parent = root})
 		U.corner(card, 18)
-		local rim = U.stroke(card, hex("b3def4"), 1, 0.7)
+		local rim = U.stroke(card, hex("74c5fd"), 1, 0.62)
 		local sky = U.new("Frame", {Name = "Sky", Size = full, BackgroundColor3 = hex("ffffff"),
 			BackgroundTransparency = 0.26, BorderSizePixel = 0, ZIndex = 0, Parent = card})
-		U.new("UIGradient", {Color = environment.ColorSequence.new(hex("1d3047"), hex("090d1a")), Rotation = 76, Parent = sky})
+		U.new("UIGradient", {Color = environment.ColorSequence.new(hex("14335f"), hex("050a15")), Rotation = 76, Parent = sky})
 
 		local function glow(parent, x, y, w, h, color, alpha, z)
 			return tex.image(parent, "glow", {Name = "Glow", AnchorPoint = middle, Position = offset(x, y), Size = offset(w, h),
 				ImageColor3 = hex(color), ImageTransparency = alpha, ZIndex = z})
 		end
-		local function illustration(kind, name, w, h, x, y, icon, tint)
-			local img = tex.image(card, kind, {Name = name, AnchorPoint = middle, Size = offset(w, h), Position = offset(x, y), ZIndex = 5})
-			if img or not icon then return img end
-			return nova.icon({Name = name, Parent = card, Icon = icon, Size = math.round(h * 0.64),
-				Anchor = middle, Pos = offset(x, y), Color = hex(tint), Z = 5})
-		end
-		glow(card, 33, 134, 295, 148, "fa3056", 0.74, 1)
-		glow(card, 346, 74, 240, 218, "18b396", 0.74, 1)
-		glow(card, 62, 63, 135, 120, "4092ff", 0.57, 1)
-		local warmth = glow(card, 182, 121, 145, 56, "ff8a55", 1, 2)
+		glow(card, 33, 134, 295, 148, "2f7dff", 0.72, 1)
+		glow(card, 346, 74, 240, 218, "55b6ff", 0.7, 1)
+		glow(card, 62, 63, 135, 120, "9ad8ff", 0.6, 1)
+		local warmth = glow(card, 182, 121, 145, 56, "74c5fd", 0.94, 2)
 
-		local fir = illustration("nyFir", "Garland", 148, 62, 318, 29, "snowflake", "b3e8fa")
-		local tree = illustration("nyGifts", "Presents", 102, 75, 333, 97, "tree-pine", "62deb1")
-		local star = glow(card, 333, 72, 65, 65, "ffd581", 1, 6)
+		local fir = nova.icon({Name = "Sparkles", Parent = card, Icon = "sparkles", Size = 44, Anchor = middle,
+			Pos = offset(330, 40), Color = hex("9ad8ff"), Z = 5})
+		local tree = nova.icon({Name = "Star", Parent = card, Icon = "star", Size = 34, Anchor = middle,
+			Pos = offset(358, 104), Color = hex("cfeaff"), Z = 5})
+		local star = glow(card, 333, 72, 65, 65, "bfe6ff", 1, 6)
 		local lights = {}
 		for i, point in ipairs({{261, 19}, {296, 38}, {339, 23}, {376, 14}}) do
-			lights[i] = glow(card, point[1], point[2], 30, 30, "ffcd69", 1, 6)
+			lights[i] = glow(card, point[1], point[2], 28, 28, "7cc8ff", 1, 6)
 		end
 
 		local brand = U.new("Frame", {Name = "Brand", Size = offset(80, 80), AnchorPoint = middle,
@@ -12691,17 +12691,16 @@ function NovaWindow.createClass(environment, nova)
 			mark = U.new("ImageLabel", {Name = "Logo", BackgroundTransparency = 1, Size = full, Image = window.LogoAsset,
 				ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 3, Parent = brand})
 		end
-		local hat = tex.image(brand, "nyCap", {Name = "WinterHat", Size = offset(56, 40), AnchorPoint = middle, ZIndex = 4})
 		local title = nova.label({Name = "Title", Text = window.TitleLabel.Text, Font = nova.Font.Bold(), Size = 28, Box = offset(162, 41),
 			Color = hex("f4f9ff"), Truncate = true, Z = 4, Parent = card})
 		local subtitle = window.SubtitleLabel.Text
-		local caption = nova.label({Name = "Subtitle", Text = subtitle ~= "" and subtitle or nova.tr("New Year"),
-			Font = nova.Font.Medium(), Size = 14, Box = offset(162, 24), Color = hex("bbd9ed"), Truncate = true, Z = 4, Parent = card})
-		local crystal = nova.icon({Name = "Crystal", Parent = card, Icon = "snowflake", Size = 16, Anchor = middle, Color = hex("97def4"), Z = 4})
+		local caption = nova.label({Name = "Subtitle", Text = subtitle ~= "" and subtitle or nova.tr("Astra"),
+			Font = nova.Font.Medium(), Size = 14, Box = offset(162, 24), Color = hex("9bc4e8"), Truncate = true, Z = 4, Parent = card})
+		local crystal = nova.icon({Name = "Crystal", Parent = card, Icon = "sparkles", Size = 16, Anchor = middle, Color = hex("74c5fd"), Z = 4})
 		local flakes = {}
 		for i = 1, window.IsTouch and 10 or 18 do
 			local size = 1 + i % 3
-			local node = U.new("Frame", {Name = "Snow", Size = offset(size, size), BorderSizePixel = 0, BackgroundColor3 = hex("d6f2ff"),
+			local node = U.new("Frame", {Name = "Snow", Size = offset(size, size), BorderSizePixel = 0, BackgroundColor3 = hex("a8d8ff"),
 				BackgroundTransparency = 0.42 + i % 4 * 0.1, ZIndex = 2, Parent = card})
 			U.corner(node, environment.UDim.new(0.5, 0))
 			flakes[i] = node
@@ -12711,21 +12710,21 @@ function NovaWindow.createClass(environment, nova)
 		local path = {{26, 123}, {111, 123}, {123, 117}, {133, 123}, {154, 123}, {162, 113},
 			{170, 134}, {182, 101}, {191, 129}, {200, 119}, {209, 123}, {301, 123}}
 		local segments, length = {}, 0
-		local ruby, gold = hex("f04a69"), hex("ffda86")
+		local sky, ice = hex("74c5fd"), hex("eef8ff")
 		for i = 2, #path do
 			local a, b = path[i - 1], path[i]
 			local dx, dy = b[1] - a[1], b[2] - a[2]
 			local distance = math.sqrt(dx * dx + dy * dy)
 			local line = U.new("Frame", {Name = "Astra", AnchorPoint = middle, Size = offset(0, 2), BorderSizePixel = 0,
-				BackgroundColor3 = ruby:Lerp(gold, (i - 2) / (#path - 2)), Rotation = math.deg(math.atan2(dy, dx)),
+				BackgroundColor3 = sky:Lerp(ice, (i - 2) / (#path - 2)), Rotation = math.deg(math.atan2(dy, dx)),
 				Visible = false, ZIndex = 3, Parent = card})
 			segments[i - 1] = {node = line, start = length, span = distance, x = a[1], y = a[2], dx = dx, dy = dy}
 			length += distance
 		end
-		local tip = U.new("Frame", {Name = "Spark", AnchorPoint = middle, Size = offset(5, 5), BackgroundColor3 = hex("fff6cf"),
+		local tip = U.new("Frame", {Name = "Spark", AnchorPoint = middle, Size = offset(5, 5), BackgroundColor3 = hex("eaf7ff"),
 			BorderSizePixel = 0, ZIndex = 6, Parent = card})
 		U.corner(tip, environment.UDim.new(0.5, 0))
-		glow(tip, 2.5, 2.5, 37, 37, "ffb457", 0.12, 1)
+		glow(tip, 2.5, 2.5, 37, 37, "74c5fd", 0.16, 1)
 		local function astra(progress)
 			local travel = progress * length
 			tip.Visible = progress > 0 and progress < 1
@@ -12772,17 +12771,12 @@ function NovaWindow.createClass(environment, nova)
 			rim.Transparency = 1 - 0.3 * alpha
 			if shadow then shadow.ImageTransparency = 1 - 0.62 * alpha end
 			local drop = settle((t - 0.09) / 0.41)
-			local cap = settle((t - 0.21) / 0.36)
 			local label = smooth((t - 0.13) / 0.32)
 			local detail = smooth((t - 0.24) / 0.31)
 			local grow = settle((t - 0.76) / 0.42)
 			brand.Position = offset(63, 67 + (1 - drop) * 20)
 			brand.Rotation = -10 * (1 - drop)
 			letter.Visible = not mark or not mark.IsLoaded
-			if hat then
-				hat.Position = offset(25, 12 - (1 - cap) * 60)
-				hat.Rotation = -24 * (1 - cap)
-			end
 			title.Position = offset(115 + (1 - label) * 18, 33)
 			title.TextTransparency = 1 - label
 			caption.Position = offset(137 + (1 - detail) * 12, 74)
@@ -13195,10 +13189,25 @@ function NovaWindow.createClass(environment, nova)
 
 	-- Normalize old UI snapshots without rewriting unrelated presets or a user's own accent.
 	function class._migrateSeason(_, data)
-		local oldBase = data.base == "Halloween"
-		local oldBackground = data.bgStyle == "Halloween"
-		if not oldBase and not oldBackground and data.preHw == nil and data.hwOn == nil then return data end
-		local copy = table.clone(data)
+		if type(data) ~= "table" then return data end
+		local copy, moved = data, false
+		if copy.brand ~= "Astra" then
+			copy = table.clone(copy)
+			copy.brand = "Astra"
+			copy.base = "Astra"
+			copy.bgStyle = "Aurora"
+			copy.panel = nil
+			copy.preNewYear = nil
+			local accent = nova.Theme.Presets and nova.Theme.Presets.Astra
+			if accent then copy.accent = accent:ToHex() end
+			moved = true
+		end
+		local oldBase = copy.base == "Halloween"
+		local oldBackground = copy.bgStyle == "Halloween"
+		if not oldBase and not oldBackground and copy.preHw == nil and copy.hwOn == nil then
+			return moved and copy or data
+		end
+		if not moved then copy = table.clone(copy) end
 		if oldBase then copy.base = "New Year" end
 		if oldBackground then copy.bgStyle = "New Year" end
 		if (oldBase or oldBackground) and type(copy.accent) == "string" and copy.accent:lower():gsub("^#", "") == "ff7a1a" then
